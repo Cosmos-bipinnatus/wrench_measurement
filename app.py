@@ -107,6 +107,7 @@ with tab1:
             ("04｜Canny 邊緣偵測", inter["04_edges"]),
             ("05｜HoughLinesP 去背景黑線", inter["05_cleaned_edges"]),
             ("06｜形態學閉運算重連", inter["06_closed_edges"]),
+            ("07｜輪廓篩選與 PCA 主軸", inter["07_pca"]),
         ]
         cols = st.columns(2)
         for idx, (title, step_img) in enumerate(step_items):

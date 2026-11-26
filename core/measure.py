@@ -162,4 +162,27 @@ def calculate_and_visualize(
 
     return vis, metrics
 
+def draw_pca_step(
+    closed_edges: np.ndarray,
+    pca_result: dict | None,
+) -> np.ndarray:
+    """步驟 07 視覺化：於閉運算底圖標示篩選後之扳手輪廓、PCA 外接框、主軸與極值端點。"""
+    vis = cv2.cvtColor(closed_edges, cv2.COLOR_GRAY2BGR)
+    if pca_result is None:
+        return vis
 
+    cv2.drawContours(vis, [pca_result["contour"]], -1, (0, 255, 0), 4)
+    box = np.round(pca_result["box_corners"]).astype(np.int32)
+    cv2.polylines(vis, [box], isClosed=True, color=(0, 0, 255), thickness=6)
+
+    p1, p2 = pca_result["axis_endpoints"]
+    pt1 = (int(round(p1[0])), int(round(p1[1])))
+    pt2 = (int(round(p2[0])), int(round(p2[1])))
+    cv2.line(vis, pt1, pt2, (0, 255, 255), 5)
+    cv2.circle(vis, pt1, 14, (255, 0, 0), -1)
+    cv2.circle(vis, pt2, 14, (255, 0, 0), -1)
+
+    for ex, ey in pca_result["extreme_points"]:
+        cv2.circle(vis, (int(round(ex)), int(round(ey))), 10, (255, 0, 255), -1)
+
+    return vis

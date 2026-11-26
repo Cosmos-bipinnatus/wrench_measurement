@@ -12,6 +12,7 @@ from core.measure import (
     close_edges,
     extract_wrench_pca,
     calculate_and_visualize,
+    draw_pca_step,
 )
 
 GROUND_TRUTH_MM: dict[int, float] = {
@@ -66,6 +67,7 @@ def run_pipeline(
             "04_edges": edges,
             "05_cleaned_edges": cleaned_edges,
             "06_closed_edges": closed_edges,
+            "07_pca": draw_pca_step(closed_edges, pca_result),
             "08_final": vis,
         }
     return output
