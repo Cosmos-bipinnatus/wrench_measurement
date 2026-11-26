@@ -20,7 +20,7 @@ def _to_display(img: np.ndarray, max_w: int = 1200) -> np.ndarray:
     return img
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=3)
 def _cached_run(
     image_path: str,
     gt_mm: float,
