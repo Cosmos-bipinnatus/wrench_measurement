@@ -1,24 +1,25 @@
 # 主題三：扳手總長度自動量測系統（Wrench Overall Length Measurement）
 
-本專案以 OpenCV、NumPy 與 Streamlit 實作 8 步自動光學檢測（AOI）管線，透過新台幣 50 元硬幣（直徑 `28 mm`）對 `20 / 25 / 31 cm` 三種工作距離各自獨立建立像素比例尺（`mm/px`），並以主成分分析（PCA）主軸極值計算扳手兩端最外緣總長度。
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://aoihw4.streamlit.app/)
 
----
+* **線上展示網址（Streamlit Community Cloud）**：https://aoihw4.streamlit.app/
+
+本專案以 OpenCV、NumPy 與 Streamlit 實作 8 步自動光學檢測（AOI）管線，透過新台幣 50 元硬幣（直徑 `28 mm`）對 `20 / 25 / 31 cm` 三種工作距離各自獨立建立像素比例尺（`mm/px`），並以主成分分析（PCA）主軸極值計算扳手兩端最外緣總長度。
 
 ## 1. 環境與相依套件
 
 * **開發環境**：Windows 本地開發，使用 `uv` 管理 Python 虛擬環境與套件。
 * **核心相依套件**（詳見 `pyproject.toml` 與 `uv.lock`）：
-  * `opencv-python == 5.1.0`
+  * `opencv-python-headless`
   * `numpy == 2.5.5`
   * `pandas == 3.1.1`
   * `streamlit == 1.67.0`
 
 安裝環境指令：
-```powershell
+
+```bash
 uv sync
 ```
-
----
 
 ## 2. 資料取得與專案架構
 
@@ -28,6 +29,8 @@ uv sync
 topic3_wrench_measurement/
 ├── pyproject.toml          # uv 專案與套件設定
 ├── uv.lock                 # 鎖定套件版本
+├── requirements.txt        # Streamlit Cloud Python 相依套件
+├── packages.txt            # Streamlit Cloud 系統函式庫（libgl1、libglib2.0-0）
 ├── README.md               # 本說明文件
 ├── batch_eval.py           # 30 張影像批次量測與 CSV／標註圖匯出
 ├── app.py                  # Streamlit 互動視覺化與即時調參介面
@@ -38,8 +41,6 @@ topic3_wrench_measurement/
 ├── Datasets/               # 課程資料集（20/、25/、31/ 共 30 張 .jpg 與 長度.txt）
 └── outputs/                # 執行 batch_eval.py 後自動生成（results.csv 與標註圖）
 ```
-
----
 
 ## 3. 演算法流程與函式對照
 
@@ -54,31 +55,30 @@ topic3_wrench_measurement/
 | 07 PCA 主軸量測 | `core/measure.py` | `extract_wrench_pca()` | 排除硬幣輪廓，SVD 主軸投影極值求總長度 |
 | 08 換算與視覺化 | `core/measure.py` | `calculate_and_visualize()` | 繪製硬幣圓、PCA 外接框、主軸與端點，計算誤差 |
 
----
-
 ## 4. 執行方式
 
-### 批次評估全資料集（30 張影像）
-```powershell
+### 線上瀏覽
+直接開啟已部署之 Streamlit 網頁：https://aoihw4.streamlit.app/
+
+### 本地批次評估全資料集（30 張影像）
+
+```bash
 uv run python batch_eval.py
 ```
+
 * **輸出結果**：於 `outputs/results.csv` 匯出完整逐筆量化表，並於 `outputs/images/{20,25,31}/` 儲存 30 張標註圖。
 
-### 啟動 Streamlit 互動視覺化介面
-```powershell
+### 本地啟動 Streamlit 互動視覺化介面
+
+```bash
 uv run streamlit run app.py
 ```
-* 瀏覽器開啟 `http://localhost:8501`，可切換工作距離與扳手編號、檢視 8 步中間處理影像、即時調整參數（如演示 `31_05.jpg` 於 `close_ksize=31` 與 `45` 的差異）及瀏覽批次誤差表。
 
----
+* 瀏覽器開啟 `http://localhost:8501`，可切換工作距離與扳手編號、檢視 8 步中間處理影像、即時調整參數（如演示 `31_05.jpg` 於 `close_ksize=31` 與 `45` 的差異）及瀏覽批次誤差表。
 
 ## 5. 全資料集驗證結果摘要
 
 * **成功率**：30 / 30 張（100%），異常或高誤差（`> 10%`）共 **0 筆**。
 * **各工作距離誤差彙整**：
 
-| 工作距離 (cm) | 樣本數 | 平均絕對誤差 (mm) | 最大絕對誤差 (mm) | 平均相對誤差 (%) | 最大相對誤差 (%) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **20** | 10 | 10.30 | 23.4 | 4.99% | 7.59% |
-| **25** | 10 | 6.50 | 14.3 | 3.33% | 6.22% |
-| **31** | 10 | 6.34 | 15.5 | 3.04% | 6.89% |
+| 工作距離 (cm) | 樣本數 | 平均絕對誤差 (mm) | 最大絕對誤差 (mm)
