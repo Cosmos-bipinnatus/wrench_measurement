@@ -78,27 +78,23 @@ with tab1:
         )
         m = res["metrics"]
 
-        # 量化指標卡
-        c1, c2, c3, c4, c5 = st.columns(5)
-        c1.metric("基準長度", f"{gt_mm:.1f} mm")
-        c2.metric("換算長度", f"{m['length_mm']:.1f} mm" if m["length_mm"] else "失敗")
-        c3.metric("換算比例", f"{m['mm_per_px']:.4f} mm/px" if m["mm_per_px"] else "失敗")
-        c4.metric("絕對誤差", f"{m['abs_error_mm']:.1f} mm" if m["abs_error_mm"] is not None else "-")
-        c5.metric("相對誤差", f"{m['rel_error_pct']:.2f}%" if m["rel_error_pct"] is not None else "-")
+        # 量化指標卡（上方橫幅區）
+        with st.container(border=True):
+            c1, c2, c3, c4, c5 = st.columns(5)
+            c1.metric("基準長度", f"{gt_mm:.1f} mm")
+            c2.metric("換算長度", f"{m['length_mm']:.1f} mm" if m["length_mm"] else "失敗")
+            c3.metric("換算比例", f"{m['mm_per_px']:.4f} mm/px" if m["mm_per_px"] else "失敗")
+            c4.metric("絕對誤差", f"{m['abs_error_mm']:.1f} mm" if m["abs_error_mm"] is not None else "-")
+            c5.metric("相對誤差", f"{m['rel_error_pct']:.2f}%" if m["rel_error_pct"] is not None else "-")
 
-        st.caption(
-            f"檔案：`{img_path.name}` ｜ 像素總長度：`{m['length_px']:.1f} px` ｜ "
-            f"主軸傾角：`{m['angle_deg']:.2f}°` ｜ 抹除背景垂直線段：`{res['removed_lines_count']} 條`"
-            if m["length_px"] is not None
-            else f"檔案：`{img_path.name}` ｜ 偵測失敗"
-        )
+            st.caption(
+                f"檔案：`{img_path.name}` ｜ 像素總長度：`{m['length_px']:.1f} px` ｜ "
+                f"主軸傾角：`{m['angle_deg']:.2f}°` ｜ 抹除背景垂直線段：`{res['removed_lines_count']} 條`"
+                if m["length_px"] is not None
+                else f"檔案：`{img_path.name}` ｜ 偵測失敗"
+            )
 
-        # 最終輸出圖
-        st.subheader("08｜最終量測結果（硬幣圓、PCA 外接框、主軸與端點）")
-        st.image(_to_display(res["final_image"], max_w=1400))
-
-        # 中間步驟拆解
-        st.subheader("前處理與輪廓提取中間階段")
+        # 8 步流程圖（2 列 × 4 欄）
         inter = res["intermediates"]
         step_items = [
             ("01｜原始輸入影像", inter["01_original"]),
@@ -108,11 +104,14 @@ with tab1:
             ("05｜HoughLinesP 去背景黑線", inter["05_cleaned_edges"]),
             ("06｜形態學閉運算重連", inter["06_closed_edges"]),
             ("07｜輪廓篩選與 PCA 主軸", inter["07_pca"]),
+            ("08｜最終量測結果", inter["08_final"]),
         ]
-        cols = st.columns(2)
-        for idx, (title, step_img) in enumerate(step_items):
-            with cols[idx % 2]:
-                st.image(_to_display(step_img, max_w=800), caption=title)
+        for row_start in range(0, len(step_items), 4):
+            cols = st.columns(4)
+            for col, (title, step_img) in zip(cols, step_items[row_start : row_start + 4]):
+                with col:
+                    with st.container(border=True):
+                        st.image(_to_display(step_img, max_w=800), caption=title, width="stretch")
 
 with tab2:
     csv_path = Path("outputs/results.csv")
