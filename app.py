@@ -20,6 +20,34 @@ def _to_display(img: np.ndarray, max_w: int = 1200) -> np.ndarray:
     return img
 
 
+def _draw_coin_step(
+    blurred: np.ndarray,
+    coin_circle: tuple[float, float, float] | None,
+    mm_per_px: float | None,
+    roi_y_ratio: float = 0.58,
+) -> np.ndarray:
+    """步驟 03 視覺化：標示下半部 ROI 邊界、硬幣圓、直徑線與比例尺（純顯示用）。"""
+    vis = cv2.cvtColor(blurred, cv2.COLOR_GRAY2BGR)
+    h, w = vis.shape[:2]
+    roi_y = int(h * roi_y_ratio)
+    cv2.line(vis, (0, roi_y), (w - 1, roi_y), (255, 200, 0), 6)
+
+    if coin_circle is None:
+        cv2.putText(vis, "Coin Detection: FAIL", (30, min(roi_y + 80, h - 30)), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 255), 4)
+        return vis
+
+    cx, cy, r = coin_circle
+    icx, icy, ir = int(round(cx)), int(round(cy)), int(round(r))
+    cv2.circle(vis, (icx, icy), ir, (0, 255, 0), 8)
+    cv2.circle(vis, (icx, icy), 10, (0, 255, 0), -1)
+    cv2.line(vis, (icx - ir, icy), (icx + ir, icy), (0, 255, 255), 5)
+    label = f"2r = {2.0 * r:.1f} px | {mm_per_px:.4f} mm/px" if mm_per_px is not None else f"2r = {2.0 * r:.1f} px"
+    tx, ty = max(min(icx - 420, w - 900), 20), min(icy + ir + 75, h - 25)
+    cv2.putText(vis, label, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 0), 8)
+    cv2.putText(vis, label, (tx, ty), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 255, 0), 4)
+    return vis
+
+
 @st.cache_data(show_spinner=False, max_entries=3)
 def _cached_run(
     image_path: str,
@@ -98,8 +126,8 @@ with tab1:
         inter = res["intermediates"]
         step_items = [
             ("01｜原始輸入影像", inter["01_original"]),
-            ("02｜灰階影像", inter["02_gray"]),
-            ("02｜高斯模糊", inter["02_blurred"]),
+            ("02｜灰階與高斯模糊", inter["02_blurred"]),
+            ("03｜圓形霍夫硬幣偵測", _draw_coin_step(inter["02_blurred"], res["coin_circle"], m["mm_per_px"])),
             ("04｜Canny 邊緣偵測", inter["04_edges"]),
             ("05｜HoughLinesP 去背景黑線", inter["05_cleaned_edges"]),
             ("06｜形態學閉運算重連", inter["06_closed_edges"]),
